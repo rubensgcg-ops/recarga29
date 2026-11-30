@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Recarga 29 · lembrete de recarga TIM</title>
+  <meta name="description" content="Lembrete de recarga TIM pré-pago a cada 29 dias, com atalho para recarregar em um toque." />
+  <meta name="theme-color" content="#070c16" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="" width="30" height="30" />
+        <span>Recarga<strong>29</strong></span>
+      </div>
+      <button id="btnInstall" class="btn ghost tiny" type="button" hidden>Instalar</button>
+    </header>
+
+    <main>
+      <section class="card hero" id="hero" aria-live="polite">
+        <div class="ring" aria-hidden="true">
+          <svg viewBox="0 0 132 132">
+            <circle class="track" cx="66" cy="66" r="56" />
+            <circle class="fill" id="ringFill" cx="66" cy="66" r="56" />
+          </svg>
+          <div class="ring-label">
+            <strong id="daysNum">—</strong>
+            <span id="daysCap">dias</span>
+          </div>
+        </div>
+
+        <p class="pill" id="statusPill">Configure seu plano</p>
+        <p class="due" id="dueText">Informe a data da última recarga para começar.</p>
+        <p class="plan" id="planText"></p>
+      </section>
+
+      <div class="actions">
+        <button id="btnRecharge" class="btn primary" type="button">Recarregar agora</button>
+        <button id="btnDone" class="btn secondary" type="button">Já recarreguei</button>
+      </div>
+      <p class="hint center">
+        O botão copia seu número e abre a recarga da TIM. Depois volte e toque em “Já recarreguei”.
+        <a class="link" id="linkWa" href="https://wa.me/554141414141" target="_blank" rel="noopener">ou pelo WhatsApp da TIM</a>
+      </p>
+
+      <section class="card">
+        <h2>Plano <span class="muted small">só neste aparelho</span></h2>
+        <form id="formPlan" novalidate>
+          <div class="field">
+            <label for="phone">Número TIM (com DDD)</label>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+                   placeholder="(11) 91234-5678" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="amount">Valor da recarga</label>
+              <div class="money">
+                <span>R$</span>
+                <input id="amount" name="amount" type="number" inputmode="numeric" min="5" max="200" step="5" value="30" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="cycleDays">Ciclo (dias)</label>
+              <input id="cycleDays" name="cycleDays" type="number" inputmode="numeric" min="1" max="120" value="29" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="lastDate">Última recarga</label>
+              <input id="lastDate" name="lastDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="cardLast4">Cartão (final)</label>
+              <input id="cardLast4" name="cardLast4" type="text" inputmode="numeric" maxlength="4"
+                     placeholder="1234" autocomplete="off" />
+            </div>
+          </div>
+
+          <button class="btn primary block" type="submit">Salvar plano</button>
+          <p class="hint">
+            O cartão fica cadastrado no app da TIM. Aqui guardamos só os 4 últimos dígitos, para você
+            conferir qual cartão usar. Nunca digite senha ou CVV aqui.
+          </p>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Lembretes</h2>
+
+        <div class="field">
+          <label for="remindTime">Horário do aviso</label>
+          <input id="remindTime" type="time" value="09:00" />
+        </div>
+
+        <label class="check">
+          <input id="dayBefore" type="checkbox" checked />
+          <span>Avisar também 1 dia antes</span>
+        </label>
+
+        <div class="stack">
+          <button id="btnNotify" class="btn secondary block" type="button">Ativar notificações</button>
+          <button id="btnIcs" class="btn ghost block" type="button">Baixar lembretes para o calendário (.ics)</button>
+        </div>
+
+        <p class="hint">
+          No iPhone, notificação só funciona com o app instalado na tela de início. O arquivo
+          <strong>.ics</strong> é o mais confiável: cria 24 lembretes no seu calendário, um a cada 29 dias,
+          com alarme mesmo com o app fechado.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>
+          Histórico
+          <button type="button" id="btnUndo" class="link" hidden>desfazer última</button>
+        </h2>
+        <ul id="history" class="history"></ul>
+        <div class="row">
+          <button id="btnExport" class="btn ghost small" type="button">Exportar backup</button>
+          <button id="btnImport" class="btn ghost small" type="button">Importar</button>
+          <input id="fileImport" type="file" accept="application/json,.json" hidden />
+        </div>
+      </section>
+
+      <footer>
+        <p>Seus dados ficam só neste aparelho (localStorage). Nada é enviado para servidor.</p>
+        <p class="muted small">
+          Recarga29 não é um app oficial da TIM. Ele lembra e abre a recarga; o pagamento continua sendo
+          feito por você no app/site da TIM.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="dlgDone" class="dialog">
+    <h2>Confirmar recarga</h2>
+    <p class="muted">Registre a recarga para reiniciar a contagem.</p>
+    <div class="field">
+      <label for="doneAmount">Valor</label>
+      <div class="money">
+        <span>R$</span>
+        <input id="doneAmount" type="number" inputmode="numeric" min="0" step="5" value="30" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="doneDate">Data</label>
+      <input id="doneDate" type="date" />
+    </div>
+    <menu>
+      <button id="btnCancelDone" class="btn ghost" type="button">Cancelar</button>
+      <button id="btnConfirmDone" class="btn primary" type="button">Confirmar</button>
+    </menu>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./ics.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
